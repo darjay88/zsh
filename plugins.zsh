@@ -23,7 +23,26 @@ zplugin-update() {
   done
 }
 
-_zplugin_load zsh-users zsh-autosuggestions
-_zplugin_load zsh-users zsh-history-substring-search
+# Load order matters: every plugin below wraps ZLE widgets.
+#
+# 1. zsh-vi-mode first, initialized immediately. By default it defers its
+#    init to the first prompt and then overrides reset-prompt (and resets
+#    all keybindings) underneath the wrappers the other plugins already
+#    installed -> recursive wrappers -> "maximum nested function level".
+ZVM_INIT_MODE=sourcing
 _zplugin_load jeffreytse zsh-vi-mode
+
+# 2. Autosuggestions. reset-prompt only redraws, so don't wrap it.
+ZSH_AUTOSUGGEST_IGNORE_WIDGETS+=(reset-prompt)
+_zplugin_load zsh-users zsh-autosuggestions
+
+# 3. Syntax highlighting, then history-substring-search, which its README
+#    says must be loaded after the syntax highlighter.
 _zplugin_load zdharma-continuum fast-syntax-highlighting
+_zplugin_load zsh-users zsh-history-substring-search
+
+# Up/Down -> history search by substring (^[[A/^[[B are the arrow escape codes).
+# Bound here, after the plugin defines the widgets; zsh-vi-mode has already
+# initialized at this point, so it won't reset these.
+bindkey '^[[A' history-substring-search-up
+bindkey '^[[B' history-substring-search-down

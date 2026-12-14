@@ -1,21 +1,21 @@
-<<<<<<< HEAD
-=======
-# Powerful but minimal zsh configuration
-# Author: Radley E. Sidwell-Lewis
-# GitHub: https://www.github.com/radleylewis/zsh
->>>>>>> fc7fa03a794b687676817946d031264f7ed68eb5
-#
 # Uses:
-#   Plugins:      fast-syntax-highlighting, zsh-autosuggestions,
-#                 zsh-history-substring-search, zsh-vi-mode
+#   Plugins:      zsh-vi-mode, zsh-autosuggestions,
+#                 fast-syntax-highlighting, zsh-history-substring-search
 #   Prompt:       starship
 #   Navigation:   zoxide, fzf, fd
 #   CLI tools:    eza, bat, nvim, ripgrep
 #   Node:         nvm
 fastfetch
+
+# GPG needs the current terminal for pinentry (interactive shells only)
+export GPG_TTY=$TTY
+
 # =========================================================
 # History
 # =========================================================
+
+# zsh won't create missing parent directories for these files
+mkdir -p "$XDG_STATE_HOME/zsh" "$XDG_CACHE_HOME/zsh"
 
 HISTFILE="$XDG_STATE_HOME/zsh/history"
 HISTSIZE=100000
@@ -35,13 +35,7 @@ setopt HIST_FIND_NO_DUPS
 setopt AUTOCD
 setopt NOBEEP
 setopt NUMERIC_GLOB_SORT  # sort file10 after file9, not after file1
-
-# =========================================================
-# Smart directory navigation
-# =========================================================
-
-# Initialize zoxide
-eval "$(zoxide init zsh)"
+setopt INTERACTIVE_COMMENTS  # allow "# comments" in pasted commands
 
 # =========================================================
 # Completion
@@ -61,50 +55,17 @@ zstyle ':completion:*' menu select
 zstyle ':completion:*' matcher-list 'm:{a-z}={A-Za-z}'  # lowercase input matches upper and lower
 
 # =========================================================
-# Fuzzy finder
-# =========================================================
-
-<<<<<<< HEAD
-=======
-# macOS / Homebrew (Apple Silicon)
-if [[ -f /opt/homebrew/opt/fzf/shell/key-bindings.zsh ]]; then
-  source /opt/homebrew/opt/fzf/shell/key-bindings.zsh
-  source /opt/homebrew/opt/fzf/shell/completion.zsh
-fi
-
-# macOS / Homebrew (Intel)
-if [[ -f /usr/local/opt/fzf/shell/key-bindings.zsh ]]; then
-  source /usr/local/opt/fzf/shell/key-bindings.zsh
-  source /usr/local/opt/fzf/shell/completion.zsh
-fi
-
->>>>>>> fc7fa03a794b687676817946d031264f7ed68eb5
-# Arch
-if [[ -f /usr/share/fzf/key-bindings.zsh ]]; then
-  source /usr/share/fzf/key-bindings.zsh
-  source /usr/share/fzf/completion.zsh
-fi
-
-<<<<<<< HEAD
-=======
-# Ubuntu
-if [[ -f /usr/share/doc/fzf/examples/key-bindings.zsh ]]; then
-  source /usr/share/doc/fzf/examples/key-bindings.zsh
-  source /usr/share/doc/fzf/examples/completion.zsh
-fi
-
->>>>>>> fc7fa03a794b687676817946d031264f7ed68eb5
-# =========================================================
 # Modular Config Files
 # =========================================================
 
-# fzf configuration
+# fzf configuration (fzf's own key bindings are loaded from
+# zvm_after_init in bindings.zsh so zsh-vi-mode doesn't wipe them)
 source "$ZDOTDIR/fzf.zsh"
 
 # Aliases
 source "$ZDOTDIR/aliases.zsh"
 
-# Custom keybindings
+# Custom keybindings (must come before plugins.zsh)
 source "$ZDOTDIR/bindings.zsh"
 
 # Plugins and plugin manager
@@ -120,3 +81,28 @@ source "$ZDOTDIR/prompt.zsh"
 export NVM_DIR="$HOME/.nvm"
 [ -s "$NVM_DIR/nvm.sh" ] && source "$NVM_DIR/nvm.sh"
 [ -s "$NVM_DIR/bash_completion" ] && source "$NVM_DIR/bash_completion"
+
+# =========================================================
+# Morning Trading Bot Reminder
+# =========================================================
+
+# Anonymous function keeps hour/day out of your shell's variables
+() {
+  local hour=$(date +%H) day=$(date +%u)
+  if (( day <= 5 && 10#$hour < 10 )); then
+    print -P "\n%B%F{yellow}[!] TRADING REMINDER:%f%b Remember to run your scanner before market open!"
+    print -P "    %F{green}python /home/jay/multi_dte_iron_condor/ma_strategy_spy.py%f\n"
+  fi
+}
+
+# =========================================================
+# Smart directory navigation
+# =========================================================
+
+# zoxide must be initialized last (after compinit and anything
+# that touches the chpwd/precmd hooks)
+eval "$(zoxide init zsh)"
+
+# daily-run reminder 09:15-10:15 ET (bot-one-live)
+[[ -r ~/bot-one-live/scan_reminder.sh ]] && source ~/bot-one-live/scan_reminder.sh
+eval "$(~/.local/bin/mise activate zsh)"

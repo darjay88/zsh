@@ -1,8 +1,3 @@
-<<<<<<< HEAD
- ~/.config/zsh/.zshenv
-=======
-# ~/.config/zsh/.zshenv
->>>>>>> fc7fa03a794b687676817946d031264f7ed68eb5
 
 # ---------- XDG base directories ----------
 # Centralizes config/cache/data locations
@@ -23,12 +18,16 @@ elif command -v batcat >/dev/null 2>&1; then
   export MANPAGER="batcat -l man -p"
 fi
 
-# ---------- GPG ----------
-export GPG_TTY=$(tty)
-
 # ---------- Starship ----------
 export STARSHIP_CONFIG="$ZDOTDIR/starship.toml"
 
 # ---------- PATH ----------
-# Personal binaries/scripts
-export PATH="$HOME/.local/bin:$PATH"
+# Personal binaries/scripts. typeset -U drops duplicates, so nested
+# shells don't keep prepending ~/.local/bin again.
+typeset -U path PATH
+path=("$HOME/.local/bin" $path)
+export PATH
+
+# GPG_TTY is set in .zshrc: .zshenv also runs for non-interactive
+# shells, where $(tty) just returns "not a tty".
+. "$HOME/.cargo/env"
