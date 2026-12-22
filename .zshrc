@@ -65,6 +65,9 @@ source "$ZDOTDIR/fzf.zsh"
 # Aliases
 source "$ZDOTDIR/aliases.zsh"
 
+# Claude wrapper: shares the Claude memory repo between machines
+source "$ZDOTDIR/claude.zsh"
+
 # Custom keybindings (must come before plugins.zsh)
 source "$ZDOTDIR/bindings.zsh"
 
