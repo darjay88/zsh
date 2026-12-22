@@ -105,4 +105,4 @@ eval "$(zoxide init zsh)"
 
 # daily-run reminder 09:15-10:15 ET (bot-one-live)
 [[ -r ~/bot-one-live/scan_reminder.sh ]] && source ~/bot-one-live/scan_reminder.sh
-eval "$(~/.local/bin/mise activate zsh)"
+[ -x ~/.local/bin/mise ] && eval "$(~/.local/bin/mise activate zsh)"

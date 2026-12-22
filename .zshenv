@@ -30,4 +30,4 @@ export PATH
 
 # GPG_TTY is set in .zshrc: .zshenv also runs for non-interactive
 # shells, where $(tty) just returns "not a tty".
-. "$HOME/.cargo/env"
+[ -f "$HOME/.cargo/env" ] && . "$HOME/.cargo/env"
